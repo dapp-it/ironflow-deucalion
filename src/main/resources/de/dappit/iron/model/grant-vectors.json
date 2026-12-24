@@ -1,0 +1,42 @@
+{
+  "$comment": "The ONE resource-grant matcher's semantics (de.dappit.iron.model.GrantMatcher, Apache-2.0), pinned once for every runtime that decides or reflects a grant (Java, Python and TypeScript replay this one file). A principal is its grants claim (iron_grants: `grants`) and its realm roles (`roles`, a grant-shaped role is a grant, `admin` is the super-grant). `can`: may the principal do {type, id, action}. `covers`: does the principal already hold everything `wanted` would confer (the no-amplification ceiling). `grantShaped`: exactly two colons.",
+  "grantShaped": [
+    {"value": "kind:review:claim", "expect": true},
+    {"value": "schema:sales:view", "expect": true},
+    {"value": "admin", "expect": false},
+    {"value": "kind:a:b:claim", "expect": false},
+    {"value": "kind:review", "expect": false},
+    {"value": "::", "expect": true}
+  ],
+  "can": [
+    {"about": "an exact grant", "grants": ["kind:review:claim"], "roles": [], "type": "kind", "id": "review", "action": "claim", "expect": true},
+    {"about": "another action", "grants": ["kind:review:claim"], "roles": [], "type": "kind", "id": "review", "action": "view", "expect": false},
+    {"about": "another id", "grants": ["kind:review:claim"], "roles": [], "type": "kind", "id": "triage", "action": "claim", "expect": false},
+    {"about": "* in the id", "grants": ["kind:*:operate"], "roles": [], "type": "kind", "id": "triage", "action": "operate", "expect": true},
+    {"about": "* in the action", "grants": ["kind:review:*"], "roles": [], "type": "kind", "id": "review", "action": "publish", "expect": true},
+    {"about": "* in the type", "grants": ["*:review:view"], "roles": [], "type": "kind", "id": "review", "action": "view", "expect": true},
+    {"about": "a family prefix", "grants": ["kind:fin.*:claim"], "roles": [], "type": "kind", "id": "fin.ap", "action": "claim", "expect": true},
+    {"about": "a family prefix does not match its own stem", "grants": ["kind:fin.*:claim"], "roles": [], "type": "kind", "id": "fin", "action": "claim", "expect": false},
+    {"about": "a family prefix is a prefix of segments, not of text", "grants": ["kind:fin.*:claim"], "roles": [], "type": "kind", "id": "finance", "action": "claim", "expect": false},
+    {"about": "a nested family", "grants": ["table:sales.*:view"], "roles": [], "type": "table", "id": "sales.eu.orders", "action": "view", "expect": true},
+    {"about": "a trailing * without the dot is literal", "grants": ["kind:fin*:claim"], "roles": [], "type": "kind", "id": "finance", "action": "claim", "expect": false},
+    {"about": "a grant-shaped realm role is a grant", "grants": [], "roles": ["kind:review:view"], "type": "kind", "id": "review", "action": "view", "expect": true},
+    {"about": "a plain role grants nothing", "grants": [], "roles": ["reviewer"], "type": "kind", "id": "review", "action": "claim", "expect": false},
+    {"about": "admin is the super-grant", "grants": [], "roles": ["admin"], "type": "kind", "id": "anything", "action": "publish", "expect": true},
+    {"about": "a kind name with a colon makes a grant that grants nothing (split in three)", "grants": ["kind:a:b:claim"], "roles": [], "type": "kind", "id": "a:b", "action": "claim", "expect": false},
+    {"about": "nothing held", "grants": [], "roles": [], "type": "kind", "id": "review", "action": "claim", "expect": false},
+    {"about": "case matters", "grants": ["kind:Review:claim"], "roles": [], "type": "kind", "id": "review", "action": "claim", "expect": false}
+  ],
+  "covers": [
+    {"about": "the same grant", "grants": ["kind:review:claim"], "roles": [], "wanted": "kind:review:claim", "expect": true},
+    {"about": "a held wildcard covers a narrower grant", "grants": ["kind:*:claim"], "roles": [], "wanted": "kind:review:claim", "expect": true},
+    {"about": "a held family covers a narrower family", "grants": ["kind:fin.*:claim"], "roles": [], "wanted": "kind:fin.eu.*:claim", "expect": true},
+    {"about": "a held id never covers a wanted wildcard", "grants": ["kind:review:claim"], "roles": [], "wanted": "kind:*:claim", "expect": false},
+    {"about": "never *:*:*", "grants": ["kind:review:*"], "roles": [], "wanted": "*:*:*", "expect": false},
+    {"about": "a plain role is covered only by holding it", "grants": ["*:*:*"], "roles": [], "wanted": "reviewer", "expect": false},
+    {"about": "a plain role held", "grants": [], "roles": ["reviewer"], "wanted": "reviewer", "expect": true},
+    {"about": "admin is covered by the super-grant alone", "grants": ["*:*:*"], "roles": [], "wanted": "admin", "expect": false},
+    {"about": "the super-grant covers everything", "grants": [], "roles": ["admin"], "wanted": "*:*:*", "expect": true},
+    {"about": "nothing wanted", "grants": ["*:*:*"], "roles": [], "wanted": "", "expect": false}
+  ]
+}

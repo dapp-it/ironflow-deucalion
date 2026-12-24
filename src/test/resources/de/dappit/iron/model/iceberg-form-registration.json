@@ -1,0 +1,21 @@
+{
+  "_comment": "What the web's Iceberg datasource form sends (the nested iceberg input of upsertDatasource), for a direct-mode Polaris catalog over a MinIO store. Read by apps/web/tests/unit/iceberg-registration.spec.ts (the form builds exactly this), IcebergRegistrationTest and IcebergCatalogFactoryRegistrationTest (it resolves to a catalog the catalog client accepts). Every value is a test placeholder.",
+  "datasourceId": "lake-form",
+  "iceberg": {
+    "catalogUri": "https://polaris.example.test:8181/api/catalog",
+    "catalogName": "lake",
+    "warehousePath": "lake",
+    "polarisAuthMode": "direct",
+    "polarisTokenUri": "https://polaris.example.test:8181/api/catalog/v1/oauth/tokens",
+    "polarisClientId": "iron-ingestion",
+    "polarisClientSecret": "test-only-catalog-credential",
+    "polarisScope": "PRINCIPAL_ROLE:ALL",
+    "polarisRealm": "POLARIS",
+    "storageProvider": "MINIO",
+    "endpoint": "https://minio-proxy.example.test:9099",
+    "region": "us-east-1",
+    "accessKey": "test-only-store-key-id",
+    "secretKey": "test-only-store-credential",
+    "pathStyleAccess": "true"
+  }
+}
